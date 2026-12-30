@@ -1,0 +1,125 @@
+.reception-sidebar {
+    background-color: #2768F5;
+    min-height: 100vh;
+    padding: 0;
+}
+
+.reception-title {
+    padding: 25px 20px;
+    color: white;
+}
+
+.reception-title h4 {
+    margin: 0;
+}
+
+.reception-mobile-header {
+    display: none;
+}
+
+.reception-nav {
+    width: 100%;
+}
+
+.reception-link {
+    display: block;
+    width: 100%;
+    padding: 12px 20px;
+
+    color: white;
+    background-color: transparent;
+
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.reception-link:hover {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.reception-link.active {
+    color: #0d6efd;
+    background-color: white;
+}
+
+.reception-content {
+    background-color: white;
+    min-height: 100vh;
+    padding: 30px;
+}
+
+
+.treatment-tab {
+    text-decoration: none;
+    color: #6c757d;
+    padding: 12px 2px;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+}
+
+.treatment-tab:hover {
+    color: #0d6efd;
+}
+
+.treatment-tab.active {
+    color: #0d6efd;
+    border-bottom-color: #0d6efd;
+}
+
+
+@media (max-width: 767.98px) {
+
+    .reception-sidebar {
+        min-height: auto;
+    }
+
+    .reception-title {
+        display: none;
+    }
+
+    .reception-mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        padding: 15px 20px;
+        color: white;
+    }
+
+    .reception-mobile-header h4 {
+        margin: 0;
+    }
+
+    .reception-mobile-header .navbar-toggler {
+        border: 1px solid white;
+        padding: 5px 8px;
+    }
+
+    .reception-mobile-header .navbar-toggler-icon {
+        filter: brightness(0) invert(1);
+    }
+
+    .reception-link {
+        padding: 12px 20px;
+    }
+
+    .reception-content {
+        min-height: calc(100vh - 60px);
+        padding: 20px;
+    }
+}
+.nav-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-left: 6px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background-color: #dc3545;
+}
+
+.nav-dot[hidden] {
+    display: none;
+}

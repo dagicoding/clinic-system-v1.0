@@ -1,0 +1,69 @@
+{% extends "doctor/treatPatient.html" %}
+{% block treatment_content %}
+
+<div class="mb-4">
+    <h5 class="fw-bold">Medication</h5>
+    <p class="text-muted">Add medication for {{ visit.patient.name }}.</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+
+        <form action="{% url 'medication' visit.id %}" method="POST" id='medicationForm'>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="text-start">
+                <button type="submit" class="btn text-white" style="background-color: #2768F5;" id='medbtn'>Send </button>
+            </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+
+    document.getElementById('medicationForm').addEventListener('submit', async function(e) {
+
+    e.preventDefault();
+
+    const form = this;
+    const button = document.getElementById('medbtn');
+
+    button.disabled = true;
+    button.innerText = 'Sending...';
+
+    try {
+
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw data;
+        }
+
+        if (!data.success) {
+            throw data;
+        }
+
+        showToast(data.message, 'success');
+
+    } catch (error) {
+
+        showToast(error.message || 'Something went wrong!', 'error');
+
+    } finally {
+
+        button.disabled = true;
+        button.innerText = 'Send';
+
+    }
+
+});
+
+</script>
+
+{% endblock treatment_content %}

@@ -1,0 +1,668 @@
+{% extends role_layout|add:"/layout.html" %}
+{% load humanize %}
+{% block title %} Patient History{% endblock title %}
+{% block content %}
+
+<div class="container-fluid px-0 p-1">
+
+    {% if messages %}
+    <div class="toast-container position-fixed top-0 end-50 p-3" style="z-index: 1080;">
+        {% for message in messages %}
+            <div class="toast align-items-center text-white border-0" style="background-color: #2768F5;"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true">
+
+                <div class="d-flex">
+                    <div class="toast-body">{{ message }}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+    <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+
+        <form method="GET"
+              action="{% url 'patientDetail' patient.id %}">
+
+            <div class="row align-items-end g-3">
+
+                <div class="col-md-8">
+
+                    <label class="form-label fw-semibold">
+                        Select Patient Visit
+                    </label>
+
+                    <select name="visit" class="form-select">
+
+                        {% for item in visits %}
+                            <option value="{{ item.id }}"
+                                {% if item.id == visit.id %}selected{% endif %}>
+
+                                {{ item.visit_date|naturaltime }}
+
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <button type="submit"
+                            class="btn text-white w-100"
+                            style="background-color: #2768F5;">
+                        View Selected Visit
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Patient History</h2>
+
+            <p class="text-muted mb-3"> Card Number: <b><span class="fw-bold btn btn-warning btn-sm">{{ visit.patient.card_number }}</span></b></p>
+
+            <p class="text-muted">Last visit: <b>{{ visit.visit_date|naturaltime }}</p></b>
+        </div>
+
+        {% if can_create_new_visit and visit.id == latest_visit.id %}
+
+            <form method="POST"
+                  action="{% url 'markincomplete' patient.id %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    New Visit
+                </button>
+
+            </form>
+        {% else %}
+            <span class="badge bg-light text-dark border fs-6 px-3 py-2">{{ visit.status }}</span>
+        {% endif %}
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">Patient Information</h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">
+                                Patient Name
+                            </small>
+                            <span class="fw-semibold">
+                                {{ visit.patient.name }}
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">
+                                Date of Birth
+                            </small>
+                            <span>
+                                {{ visit.patient.dob}}
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">
+                                Sex
+                            </small>
+                            <span>
+                                {{ visit.patient.sex }}
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">
+                                Phone
+                            </small>
+                            <span>
+                                {{ visit.patient.phone }}
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">
+                                City
+                            </small>
+                            <span>
+                                {{ visit.patient.city }}
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">
+                                Zone
+                            </small>
+                            <span>
+                                {{ visit.patient.zone }}
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">
+                                Allergy
+                            </small>
+
+                            {% if visit.patient.allergy %}
+                                <span class="badge bg-warning text-dark">
+                                    {{ visit.patient.allergy }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">
+                                    Note recorded
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">
+                                Emergency Contact
+                            </small>
+                            <span>
+                                {{ visit.patient.emergency_contact }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Vital Signs
+                    </h5>
+
+                    {% for vitalsign in vitalsigns %}
+
+                        <div class="row g-3">
+
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">
+                                    Weight
+                                </small>
+                                <span class="fw-semibold">
+                                    {{ vitalsign.weight }} Kg
+                                </span>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">
+                                    Temperature
+                                </small>
+                                <span class="fw-semibold">
+                                    {{ vitalsign.temprature }}
+                                </span>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">
+                                    Blood Pressure
+                                </small>
+                                <span class="fw-semibold">
+                                    {{ vitalsign.blood_pressure }}
+                                </span>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">
+                                    Pulse
+                                </small>
+                                <span class="fw-semibold">
+                                    {{ vitalsign.pulse }}
+                                </span>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block">
+                                    Respiratory
+                                </small>
+                                <span class="fw-semibold">
+                                    {{ vitalsign.respiratory }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="text-muted mb-0">
+                            No vital signs recorded.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-12">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Clinical Note
+                    </h5>
+
+                    {% for clinicalnote in clinicalnotes %}
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <small class="text-muted d-block mb-1">
+                                    Chief Complaint
+                                </small>
+                                <p class="mb-0">
+                                    {{ clinicalnote.Chief_complaint }}
+                                </p>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted d-block mb-1">
+                                    Physical Examination
+                                </small>
+                                <p class="mb-0">
+                                    {{ clinicalnote.physical_examination }}
+                                </p>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted d-block mb-1">
+                                    Assessment
+                                </small>
+                                <p class="mb-0">
+                                    {{ clinicalnote.assessment }}
+                                </p>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted d-block mb-1">
+                                    Plan
+                                </small>
+                                <p class="mb-0">
+                                    {{ clinicalnote.plan }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="text-muted mb-0">
+                            No clinical note found.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center mb-3">
+
+                        <h5 class="fw-bold mb-0">
+                            Lab Results
+                        </h5>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-primary btn-sm"
+                            onclick="showContent('labResult')">
+                            View
+                        </button>
+
+                    </div>
+
+                    <div id="labResult" style="display: none;">
+
+                        {% if lab_result_groups %}
+
+                            {% for group in lab_result_groups %}
+
+                                <div class="mb-4">
+
+                                    <small class="text-muted">
+                                        {{ group.group|naturaltime }}
+                                    </small>
+
+                                    <div class="table-responsive mt-2">
+
+                                        <table class="table table-sm
+                                                      table-striped
+                                                      align-middle">
+
+                                            <thead class="table-light">
+
+                                                <tr>
+                                                    <th>Test</th>
+                                                    <th>Result</th>
+                                                </tr>
+
+                                            </thead>
+
+                                            <tbody>
+
+                                                {% for labresult in group.results %}
+
+                                                    <tr>
+                                                        <td>
+                                                            {{ labresult.lab_request.lab_test.name }}
+                                                        </td>
+
+                                                        <td>
+                                                            {{ labresult.result }}
+                                                        </td>
+                                                    </tr>
+
+                                                {% endfor %}
+
+                                            </tbody>
+
+                                        </table>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="text-muted">
+                                No lab result found.
+                            </p>
+
+                        {% endif %}
+
+                        <button
+                            type="button"
+                            class="btn btn-light btn-sm"
+                            onclick="hideContent('labResult')">
+                            Close
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center mb-3">
+
+                        <h5 class="fw-bold mb-0">
+                            Prescription
+                        </h5>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-primary btn-sm"
+                            onclick="showContent('prescription')">
+                            View
+                        </button>
+
+                    </div>
+
+                    <div id="prescription" style="display: none;">
+
+                        {% if prescription_groups %}
+
+                            {% for group in prescription_groups %}
+
+                                <div class="border rounded-3 p-3 mb-3">
+
+                                    <small class="text-muted">
+                                        {{ group.group|naturaltime }}
+                                    </small>
+
+                                    <div class="mt-2">
+
+                                        {% for prescription in group.prescriptions %}
+
+                                            <div class="py-1">
+                                                {{ prescription.prescription_template.name }}
+                                            </div>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="text-muted">
+                                No prescription found.
+                            </p>
+
+                        {% endif %}
+
+                        <button
+                            type="button"
+                            class="btn btn-light btn-sm"
+                            onclick="hideContent('prescription')">
+                            Close
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center mb-3">
+
+                        <h5 class="fw-bold mb-0">
+                            Medication
+                        </h5>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-primary btn-sm"
+                            onclick="showContent('medication')">
+                            View
+                        </button>
+
+                    </div>
+
+                    <div id="medication" style="display: none;">
+
+                        {% if medications %}
+                                <table class="table table-sm table-striped align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>name</th>
+                                            <th>status</th>
+                                            <th>date</th>
+                                            <th>is Administered</th>
+                                        </tr>
+
+                                        </thead>
+
+                                        <tbody>
+
+                                            {% for medication in medications %}
+
+                                                <tr>
+                                                    <td>
+                                                        {{ medication.medication_name }}
+                                                    </td>
+
+                                                    <td>
+                                                        {{ medication.status}}
+                                                    </td>
+                                                    <td>
+                                                        {{medication.requested_at|naturaltime}}
+                                                    </td>
+                                                    <td>
+                                                        {{ medication.is_administered }}
+                                                    </td>
+                                                </tr>
+
+                                            {% endfor %}
+
+                                        </tbody>
+                                </table>
+                        {% else %}
+
+                            <p class="text-muted">No medication found.</p>
+
+                        {% endif %}
+
+                        <button
+                            type="button"
+                            class="btn btn-light btn-sm"
+                            onclick="hideContent('medication')">
+                            Close
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Medical Certificate
+                    </h5>
+
+                    {% for certificate in certificates %}
+
+                        <div class="mb-3">
+
+                            <small class="text-muted d-block">
+                                Diagnosis
+                            </small>
+
+                            <p class="mb-2">
+                                {{ certificate.diagnosis }}
+                            </p>
+
+                            <small class="text-muted d-block">
+                                Doctor's Recommendation
+                            </small>
+
+                            <p class="mb-2">
+                                {{ certificate.doctors_recommendation }}
+                            </p>
+
+                            <small class="text-muted d-block">
+                                Days of Rest
+                            </small>
+
+                            <p class="mb-2">
+                                {{ certificate.days_of_rest }}
+                            </p>
+
+                            <small class="text-muted">
+                                {{ certificate.created_date|naturaltime }}
+                            </small>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="text-muted mb-0">
+                            No certificate found.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function showContent(id) {
+        document.getElementById(id).style.display = "block";
+    }
+
+    function hideContent(id) {
+        document.getElementById(id).style.display = "none";
+    }
+
+</script>
+
+{% endblock content %}

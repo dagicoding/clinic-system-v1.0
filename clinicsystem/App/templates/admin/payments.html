@@ -1,0 +1,187 @@
+{% extends "admin/layout.html" %}
+{% load humanize %}
+{% block title %} Payments {% endblock title %}
+{% block content %}
+
+<div class="container-fluid px-0">
+
+    <div class="mb-4 d-flex justify-content-between">
+        <div class="title">
+             <h2 class="fw-bold mb-1">Payments</h2>
+              <p class="text-muted mb-0">View and review payments by date.</p>
+        </div>
+
+         <div class = 'text'>
+            <a  class=' btn btn-primary' href="{% url 'othersList' %}">Others</a>
+        </div>
+
+
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-end gap-3">
+
+                <div>
+
+                    <label class="form-label fw-semibold">
+                        Payment Date
+                    </label>
+
+                    <form method="GET" class="d-flex gap-2">
+
+                        <input
+                            type="date"
+                            name="date"
+                            class="form-control"
+                            value="{{ selected_date|date:'Y-m-d' }}"
+                        >
+
+                        <button type="submit"
+                                class="btn px-4 text-white"
+                                style="background-color: #2768F5;">
+                            Filter
+                        </button>
+
+                </form>
+
+                </div>
+
+                <div class="text-md-end">
+
+                    {% if selected_date %}
+
+                        <small class="text-muted d-block">
+                            Showing payments for
+                        </small>
+
+                        <span class="fw-semibold">
+                            {{ selected_date|date:"D, M d Y" }}
+                        </span>
+
+                    {% else %}
+
+                        <span class="fw-semibold">
+                            All Payments
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-0">
+
+            <div class="p-4 border-bottom">
+
+                <h5 class="fw-bold mb-1">
+                    Payment Records
+                </h5>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>No</th>
+
+                            <th class="px-4">
+                                Patient
+                            </th>
+
+                            <th>
+                                Payment Type
+                            </th>
+
+                            <th>
+                                Amount
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for payment in payments %}
+
+                            <tr>
+                                <td>{{forloop.counter}}</td>
+
+                                <td class="px-4 fw-semibold">
+                                    {% if payment.patient_name  %}
+                                        <p>{{ payment.patient_name }}</p>
+                                    {% else %}
+                                        {{ payment.patient.name }}
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ payment.get_payment_type_display }}
+                                </td>
+
+                                <td class="fw-semibold">
+                                    {{ payment.amount }} ETB
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="4"
+                                    class="text-center text-muted py-5">
+
+                                    No payments found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4 text-end">
+
+            <small class="text-muted">
+                Total Income
+            </small>
+
+            <h2 class="fw-bold mt-2 mb-0">
+                {{ total|intcomma }} ETB
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock content %}

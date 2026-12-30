@@ -1,0 +1,9 @@
+{% load static %}
+<script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'app.js' %}"
+        data-idle-ms="{{ idle_logout_ms }}"
+        data-heartbeat-ms="{{ heartbeat_interval_ms }}"
+        data-heartbeat-url="{% url 'heartbeat' %}"
+        data-indicators-url="{% url 'indicators' %}"
+        data-logout-url="{% url 'logout' %}"
+        data-login-url="{% url 'login' %}"></script>

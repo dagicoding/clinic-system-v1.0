@@ -1,0 +1,263 @@
+{% extends "admin/layout.html" %}
+{% block title %} Lab Setting {% endblock title %}
+{% block content %}
+<div class="container-fluid px-0">
+
+    {% if messages %}
+    <div class="toast-container position-fixed top-0 start-50 p-3"
+         style="z-index: 1080;">
+
+        {% for message in messages %}
+
+            <div class="toast align-items-center text-white border-0" style="background-color: #2768F5;"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true">
+
+                <div class="d-flex">
+
+                    <div class="toast-body">
+                        {{ message }}
+                    </div>
+
+                    <button type="button"
+                            class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast">
+                    </button>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+{% endif %}
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">
+            Lab Settings
+        </h2>
+
+        <p class="text-muted mb-0">
+            Manage lab test categories, tests, prices and reference values.
+        </p>
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-1">
+                        Add New Category
+                    </h5>
+
+                    <form method="POST" id="loading" data-loading="Loading...">
+
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="category">
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Lab Test Category
+                            </label>
+
+                            <input
+                                type="text"
+                                name="name"
+                                class="form-control"
+                                placeholder="Enter category name"
+                                required>
+
+                        </div>
+
+                        <button type="submit" id="registerButton" class="btn text-white" style="background-color: #2768F5;">
+                        <span id="registerText">Register Category</span>
+                        <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
+
+                    </form>
+
+                    <div class="cardFee mt-4">
+                        <h4 class="fw-bold">Card Payment <span class=" fw-bold btn btn-primary btn-sm"> {% for fee in serviceFee %} {{fee.amount}}.birr{% endfor %}</span></h4>
+                        <form action="{% url 'serviceFeeUpdate' %}" method = "POST">
+                            {% csrf_token %}
+                            <input type="text" name="amount" class="form-control" placeholder="card payment price">
+                            <button class="mt-2 btn text-white" style="background-color: #2768F5;">update</button>
+
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-1">
+                        Lab Test Setting
+                    </h5>
+
+                    <p class="text-muted mb-4">
+                        Add a new laboratory test.
+                    </p>
+
+                    <form method="POST" id="loading2" data-loading="Loading..." action= "{% url 'labrtestSetting' %}">
+
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="labtest">
+
+
+                        {{ form.as_p }}
+
+                        <div class="text-end mt-3">
+
+                        <button type="submit" id="registerButton2" class="btn text-white" style="background-color: #2768F5;">
+                        <span id="registerText2">Register </span>
+                        <span id="registerSpinner2" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <div class="mb-4">
+
+                <h5 class="fw-bold mb-1">
+                    Edit Lab Tests
+                </h5>
+
+                <p class="text-muted mb-0">
+                    Update lab test names, prices and reference values.
+                </p>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Lab Test</th>
+                            <th>Price</th>
+                            <th>Reference Value</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for labtest in labtests %}
+
+                            <tr>
+                                <td>
+                                    <input type="text" name="name" value="{{ labtest.name }}" class="form-control"
+                                           form="labtest{{ labtest.id }}" required>
+                                </td>
+                                <td>
+                                    <input type="number" name="price" value="{{ labtest.price }}" class="form-control"
+                                           form="labtest{{ labtest.id }}" min="0" step="1" required>
+                                </td>
+                                <td>
+                                    <input type="text" name="reference_number" value="{{ labtest.reference_number }}"
+                                           class="form-control" form="labtest{{ labtest.id }}">
+                                </td>
+                                <td class="text-end">
+                                    <form action="{% url 'labtestUpdate' labtest.id %}" method="POST"
+                                          id="labtest{{ labtest.id }}" class="labtest-form">
+                                        {% csrf_token %}
+                                        <button type="submit" form="labtest{{ labtest.id }}" class="btn btn-outline-primary">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td
+                                    colspan="4"
+                                    class="text-center text-muted py-4">
+
+                                    No lab tests found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div id="formToast" class="toast border-0 text-white" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-body" id="toastMessage"></div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.labtest-form').forEach(form => {
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = form.querySelector('button');
+        const toastElement = document.getElementById('formToast');
+        let message = 'Could not save. Please try again.';
+        let saved = false;
+
+        button.disabled = true;
+        button.textContent = 'Saving...';
+
+        try {
+            const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+            const data = await response.json();
+            message = data.message || message;
+            saved = response.ok && data.success;
+        } catch (error) {
+            console.error(error);
+        }
+
+        document.getElementById('toastMessage').textContent = message;
+        toastElement.classList.toggle('text-bg-success', saved);
+        toastElement.classList.toggle('text-bg-danger', !saved);
+        bootstrap.Toast.getOrCreateInstance(toastElement, { delay: 3500 }).show();
+
+        button.disabled = false;
+        button.textContent = 'Update';
+    });
+});
+</script>
+{% endblock content %}

@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Doctor {% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'images/icon.png' %}">
+    <link rel="stylesheet" href="{% static 'styles/bootstrap5.3.8/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
+    <style>
+    #ajaxToast.text-bg-success {
+        background: linear-gradient(135deg, #2768F5) !important;
+        color: #ffffff !important;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(96, 189, 19, 0.25);
+    }
+
+    #ajaxToast.text-bg-success .toast-body {
+        color: #ffffff;
+        font-weight: 500;
+        padding: 15px;
+    }
+
+    #ajaxToast.text-bg-success .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.9;
+}
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row min-vh-100">
+
+        <div class="col-md-3 col-lg-2 reception-sidebar">
+
+            <div class="reception-mobile-header">
+                <h4>Hi, Doctor</h4>
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#receptionMenu"
+                        aria-controls="receptionMenu"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"><img src="{% static 'images/bars-solid-full.svg' %}" alt=""></span>
+                </button>
+            </div>
+
+            <div class="reception-title">
+                <h4>Hi, Doctor</h4>
+            </div>
+
+            <div class="collapse d-md-block" id="receptionMenu">
+                <nav class="reception-nav">
+
+                    <a href="{% url 'doctorVisits' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'doctorVisits' or  request.resolver_match.url_name == 'treatPatient' or  request.resolver_match.url_name == 'clinicalNote' or  request.resolver_match.url_name == 'labRequest' or  request.resolver_match.url_name == 'labresults' or  request.resolver_match.url_name == 'prescription' or  request.resolver_match.url_name == 'medication'  or  request.resolver_match.url_name == 'certificate' or  request.resolver_match.url_name == 'referral' %}active text-black
+                       {% endif %}">
+                        <span>On Visit</span>
+                        <span class="nav-dot" data-indicator="doctorVisitCount" title="New" {% if not doctorVisitCount %}hidden{% endif %}></span>
+                    </a>
+                    <a href="{% url 'patientHistory' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'patientHistory' or request.resolver_match.url_name == 'patientDetail' %}active  text-black {% endif %}">
+                       Patient History
+                    </a>
+
+
+                    <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
+                </nav>
+            </div>
+
+        </div>
+
+
+        <div class="col-md-9 col-lg-10 reception-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </div>
+
+    </div>
+</div>
+
+{% include "partials/scripts.html" %}
+<script>
+function showToast(message, type = 'success') {
+
+    if (!message || !message.trim()) {
+    return;
+}
+
+    const toastElement = document.getElementById('ajaxToast');
+    const toastMessage = document.getElementById('ajaxToastMessage');
+
+    toastMessage.textContent = message;
+
+    toastElement.classList.remove(
+        'text-bg-success',
+        'text-bg-danger',
+        'text-bg-warning'
+    );
+
+    if (type === 'success') {
+        toastElement.classList.add('text-bg-success');
+    } else if (type === 'error') {
+        toastElement.classList.add('text-bg-danger');
+    } else {
+        toastElement.classList.add('text-bg-warning');
+    }
+
+    const toast = bootstrap.Toast.getOrCreateInstance(
+        toastElement,
+        { delay: 4000 }
+    );
+
+    toast.show();
+}
+</script>
+
+</body>
+</html>

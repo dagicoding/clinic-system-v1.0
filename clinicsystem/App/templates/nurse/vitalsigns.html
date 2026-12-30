@@ -1,0 +1,61 @@
+{% extends "nurse/layout.html" %}
+{% block title %} Vital Signs Register {% endblock title %}
+{% block content %}
+    <div class="container-fluid px-0 p-4">
+        <div class="mb-4">
+            <h2 class="fw-bold mb-1">Record Vital Signs</h2>
+            <p class="text-muted mb-0">vital signs record </p>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+                <form method="POST" id="VitalsaveForm" data-loading="Saving...">
+                    {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {% for field in form %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+                        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                    </div>
+                {% endif %}
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Weight</label>
+                            {{ form.weight }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Temprature</label>
+                            {{ form.temprature }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Blood Pressure</label>
+                            {{ form.blood_pressure }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Pulse</label>
+                            {{ form.pulse }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Respiratory</label>
+                            {{ form.respiratory }}
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" id="registerButton" class="btn text-white" style="background-color: #2768F5;">
+                        <span id="registerText"> Save</span>
+                        <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
+                    </div>
+
+                </form>
+
+        </div>
+
+    </div>
+{% endblock content %}

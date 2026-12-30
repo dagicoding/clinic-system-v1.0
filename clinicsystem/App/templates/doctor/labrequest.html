@@ -1,0 +1,246 @@
+{% extends "doctor/treatPatient.html" %}
+{% block treatment_content %}
+
+<div>
+
+    <div class="mb-4">
+        <h5 class="fw-bold mb-1">Lab Request</h5>
+
+        <p class="text-muted mb-0">
+            Select the laboratory tests required for this patient.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">Available Lab Tests</h6>
+                    <div class="row g-3">
+                        {% for labtest in labtests %}
+
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100
+                                            d-flex justify-content-between
+                                            align-items-center">
+
+                                    <span class="fw-semibold">{{ labtest.name }}</span>
+
+                                    <button type="button"
+                                            data-url="{% url 'add_lab_test' visit.id labtest.id %}"
+                                            class="btn btn-sm btn text-white px-3 addLabTest"
+                                            style="background-color: #2768F5;">
+                                        Add</button>
+                                </div>
+                            </div>
+
+                        {% empty %}
+                            <div class="col-12">
+                                <div class="text-center text-muted py-4">
+                                    No laboratory tests available.
+                                </div>
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-1">Selected Tests</h6>
+
+                            <small class="text-muted">Lab request</small>
+                        </div>
+
+                        <span class="badge bg-primary" id="selectedCount">{{ selected_tests|length }}</span>
+
+                    </div>
+
+                    <div id="selectedList">
+
+                        {% for selected_test in selected_tests %}
+                            <div class="d-flex justify-content-between
+                                        align-items-center
+                                        border rounded-3 p-3 mb-2 selected-item">
+
+                                <span class="fw-semibold">{{ selected_test.name }}</span>
+
+                                <button type="button"
+                                        data-url="{% url 'delete_lab_test' visit.id selected_test.id %}"
+                                        class="btn btn-sm btn-outline-danger removeLabTest">Remove</button>
+
+                            </div>
+                        {% empty %}
+                            <div class="text-center py-5" id="emptyCart">
+                                <div class="text-muted mb-2">No tests selected</div>
+
+                                <small class="text-muted">Select tests from the left to add them here.</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="border-top pt-3 mt-3">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Total</span>
+                            <span class="fw-bold"><span id="totalAmount">{{ total }}</span> birr</span>
+                        </div>
+
+                        <form method="POST" action="{% url 'send_lab_request' visit.id %}" id="sendLabForm">
+                            {% csrf_token %}
+                            <button type="submit" id="sendLabButton"
+                                    class="btn btn-primary w-100 py-2"
+                                    id = 'requestbtn'
+                                    {% if not selected_tests %}disabled{% endif %}>
+                                Send Lab Request</button>
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+    const csrfToken = document.querySelector('#sendLabForm [name="csrfmiddlewaretoken"]').value;
+    const list = document.getElementById('selectedList');
+
+    function showToast(message, type) {
+        if (!message) return;
+
+        const el = document.getElementById('ajaxToast');
+        const toastMessage = document.getElementById('ajaxToastMessage');
+
+        if (!el || !toastMessage) return;
+
+        el.classList.remove('text-bg-success', 'text-bg-danger');
+        el.classList.add(type === 'success' ? 'text-bg-success' : 'text-bg-danger');
+
+        toastMessage.textContent = message;
+
+        bootstrap.Toast.getOrCreateInstance(el, {delay: 3500}).show();
+    }
+
+    function render(data) {
+        list.innerHTML = '';
+
+        if (!data.tests.length) {
+            list.innerHTML =
+                '<div class="text-center py-5" id="emptyCart">' +
+                '<div class="text-muted mb-2">No tests selected</div>' +
+                '<small class="text-muted">Select tests from the left to add them here.</small></div>';
+        }
+
+        data.tests.forEach(function (t) {
+            const row = document.createElement('div');
+            row.className = 'd-flex justify-content-between align-items-center border rounded-3 p-3 mb-2 selected-item';
+
+            const name = document.createElement('span');
+            name.className = 'fw-semibold';
+            name.textContent = t.name;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-sm btn-outline-danger removeLabTest';
+            btn.dataset.url = t.remove_url;
+            btn.textContent = 'Remove';
+
+            row.appendChild(name);
+            row.appendChild(btn);
+            list.appendChild(row);
+        });
+
+        document.getElementById('selectedCount').textContent = data.count;
+        document.getElementById('totalAmount').textContent = data.total;
+        document.getElementById('sendLabButton').disabled = data.count === 0;
+    }
+
+    async function post(button) {
+        button.disabled = true;
+
+        try {
+            const response = await fetch(button.dataset.url, {
+                method: 'POST',
+                headers: {'X-CSRFToken': csrfToken},
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Something went wrong.');
+            }
+
+            render(data);
+            showToast(data.message, 'success');
+
+        } catch (error) {
+            showToast(error.message || 'Something went wrong.', 'danger');
+
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.addLabTest, .removeLabTest');
+
+        if (btn) post(btn);
+    });
+
+    document.getElementById('sendLabForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const form = this;
+        const button = document.getElementById('sendLabButton');
+
+        button.disabled = true;
+        button.innerText = 'Sending...';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Something went wrong.');
+            }
+
+            showToast(data.message, 'success');
+            render({
+                tests: [],
+                count: 0,
+                total: 0
+            });
+
+        } catch (error) {
+            showToast(error.message || 'Something went wrong.', 'danger');
+
+        } finally {
+            button.disabled = false;
+            button.innerText = 'Send Lab Request';
+        }
+    });
+
+})();
+</script>
+
+{% endblock treatment_content %}

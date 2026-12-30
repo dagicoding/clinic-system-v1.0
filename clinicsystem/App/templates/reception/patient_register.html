@@ -1,0 +1,114 @@
+{% extends 'reception/layout.html' %}
+{% block title %}Patient Registration{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-0 p-3">
+
+    {% if messages %}
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+        {% for message in messages %}
+            <div class="toast align-items-center text-white border-0" style="background-color: #2768F5;"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true">
+
+                <div class="d-flex">
+                    <div class="toast-body">{{ message }}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Patient Registration</h2>
+        <p class="text-muted mb-0">
+            Register a new patient and create their visit.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form action="{% url 'patient_register' %}" method="POST" id="patientRegisterForm" data-loading="Loading...">
+
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {% for field in form %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+                        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Patient Name</label>
+                        {{ form.name }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Age</label>
+                        {{ form.age }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Sex</label>
+                        {{ form.sex }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Phone</label>
+                        {{ form.phone }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Zone</label>
+                        {{ form.zone }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">City</label>
+                        {{ form.city }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Emergency Contact</label>
+                        {{ form.emergency_contact }}
+                    </div>
+
+                </div>
+
+                <div class="mt-4 p-3 bg-light rounded">
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Registration Fee</h6>
+                            <small class="text-muted">
+                                Card payment
+                            </small>
+                        </div>
+                        <div class="fs-5 fw-bold">
+                            {{ card }} Birr
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" id="registerButton" class="btn text-white" style="background-color: #2768F5;">
+                    <span id="registerText"> Register Patient</span>
+                    <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock content %}
